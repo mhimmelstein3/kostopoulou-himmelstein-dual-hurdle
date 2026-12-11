@@ -216,7 +216,8 @@ rerun <- FALSE
 fit_file <- "study2_moderators_fit.rds"
 
 if (rerun || !file.exists(fit_file)) {
-  res_mod <- dh_fit(dd_mod, toy = toy_ap, seed = 5212, stan_file = stan_file,
+  res_mod <- dh_fit(dd_mod, toy = toy_ap, seed = 747164, 
+                    stan_file = "../files/dual_hurdle.stan",
                     iter_warmup = 1000, iter_sampling = 1000,
                     adapt_delta = 0.95, max_treedepth = 15,
                     show_exceptions = FALSE)

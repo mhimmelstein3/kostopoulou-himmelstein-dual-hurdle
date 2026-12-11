@@ -203,6 +203,7 @@ fit_file <- "study1_moderators_fit.rds"
 
 if (rerun || !file.exists(fit_file)) {
   res_mod <- dh_fit(dd, toy = toy, seed = 4910,
+                stan_file = "../files/dual_hurdle.stan",
                 iter_warmup = 1000, iter_sampling = 1000,
                 adapt_delta = 0.95, max_treedepth = 12,
                 show_exceptions = FALSE)

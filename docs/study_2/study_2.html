@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Study 2 data – Dual Hurdle Analysis of Medical Diagnosis Data</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-1d36f4c627de4fcda4183aceb93a7156.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">Dual Hurdle Analysis of Medical Diagnosis Data</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+    <a href="https://github.com/mhimmelstein3/kostopoulou-himmelstein-dual-hurdle" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-github"></i></a>
+</div>
+          <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#social-proof-and-graph-model" id="toc-social-proof-and-graph-model" class="nav-link active" data-scroll-target="#social-proof-and-graph-model">Social Proof and Graph Model</a>
+  <ul class="collapse">
+  <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup">Setup</a></li>
+  <li><a href="#preparing-the-model" id="toc-preparing-the-model" class="nav-link" data-scroll-target="#preparing-the-model">Preparing the Model</a></li>
+  <li><a href="#create-toy-grid" id="toc-create-toy-grid" class="nav-link" data-scroll-target="#create-toy-grid">Create Toy Grid</a></li>
+  <li><a href="#fit-model" id="toc-fit-model" class="nav-link" data-scroll-target="#fit-model">Fit Model</a></li>
+  <li><a href="#diagnostics" id="toc-diagnostics" class="nav-link" data-scroll-target="#diagnostics">Diagnostics</a></li>
+  <li><a href="#posterior-predictive-check" id="toc-posterior-predictive-check" class="nav-link" data-scroll-target="#posterior-predictive-check">Posterior Predictive Check</a></li>
+  <li><a href="#create-prediction-grid" id="toc-create-prediction-grid" class="nav-link" data-scroll-target="#create-prediction-grid">Create Prediction Grid</a></li>
+  <li><a href="#contrast-analysis" id="toc-contrast-analysis" class="nav-link" data-scroll-target="#contrast-analysis">Contrast Analysis</a>
+  <ul class="collapse">
+  <li><a href="#social-proof-1-vs.-0" id="toc-social-proof-1-vs.-0" class="nav-link" data-scroll-target="#social-proof-1-vs.-0">Social proof (1 vs.&nbsp;0)</a></li>
+  <li><a href="#graph-1-vs.-0" id="toc-graph-1-vs.-0" class="nav-link" data-scroll-target="#graph-1-vs.-0">Graph (1 vs.&nbsp;0)</a></li>
+  </ul></li>
+  <li><a href="#decline-adopt-compromise-plots" id="toc-decline-adopt-compromise-plots" class="nav-link" data-scroll-target="#decline-adopt-compromise-plots">Decline, Adopt, Compromise Plots</a></li>
+  <li><a href="#full-woa-plot" id="toc-full-woa-plot" class="nav-link" data-scroll-target="#full-woa-plot">Full WOA Plot</a></li>
+  <li><a href="#individual-differences-plot" id="toc-individual-differences-plot" class="nav-link" data-scroll-target="#individual-differences-plot">Individual Differences Plot</a></li>
+  </ul></li>
+  <li><a href="#moderators" id="toc-moderators" class="nav-link" data-scroll-target="#moderators">Moderators</a>
+  <ul class="collapse">
+  <li><a href="#set-up-the-model" id="toc-set-up-the-model" class="nav-link" data-scroll-target="#set-up-the-model">Set Up the Model</a></li>
+  <li><a href="#create-toy-datasets" id="toc-create-toy-datasets" class="nav-link" data-scroll-target="#create-toy-datasets">Create Toy Datasets</a></li>
+  <li><a href="#run-moderation-model" id="toc-run-moderation-model" class="nav-link" data-scroll-target="#run-moderation-model">Run Moderation Model</a></li>
+  <li><a href="#diagnostics-1" id="toc-diagnostics-1" class="nav-link" data-scroll-target="#diagnostics-1">Diagnostics</a></li>
+  <li><a href="#posterior-predictive-check-1" id="toc-posterior-predictive-check-1" class="nav-link" data-scroll-target="#posterior-predictive-check-1">Posterior Predictive Check</a></li>
+  <li><a href="#contrast-analyses" id="toc-contrast-analyses" class="nav-link" data-scroll-target="#contrast-analyses">Contrast Analyses</a>
+  <ul class="collapse">
+  <li><a href="#algorithm-predisposition-1-sd-vs.-1-sd" id="toc-algorithm-predisposition-1-sd-vs.-1-sd" class="nav-link" data-scroll-target="#algorithm-predisposition-1-sd-vs.-1-sd">Algorithm predisposition (+1 SD vs.&nbsp;−1 SD)</a></li>
+  <li><a href="#experience-1-sd-vs.-1-sd" id="toc-experience-1-sd-vs.-1-sd" class="nav-link" data-scroll-target="#experience-1-sd-vs.-1-sd">Experience (+1 SD vs.&nbsp;−1 SD)</a></li>
+  </ul></li>
+  <li><a href="#decline-adopt-compromise-and-woa-plots" id="toc-decline-adopt-compromise-and-woa-plots" class="nav-link" data-scroll-target="#decline-adopt-compromise-and-woa-plots">Decline, Adopt, Compromise and WOA Plots</a>
+  <ul class="collapse">
+  <li><a href="#algorithm-predisposition" id="toc-algorithm-predisposition" class="nav-link" data-scroll-target="#algorithm-predisposition">Algorithm Predisposition</a></li>
+  <li><a href="#experience" id="toc-experience" class="nav-link" data-scroll-target="#experience">Experience</a></li>
+  </ul></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Study 2 data</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="social-proof-and-graph-model" class="level1">
+<h1>Social Proof and Graph Model</h1>
+<section id="setup" class="level2">
+<h2 class="anchored" data-anchor-id="setup">Setup</h2>
+<p>First we load <code>cmdstanr</code> and <code>ggplot2</code>, source <code>dual_hurdle_helpers.R</code>, and load the data. <code>social_proof</code> and <code>Graph</code> are converted to factors so every level appears in the toy grid and plots.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(cmdstanr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">mc.cores =</span> parallel<span class="sc">::</span><span class="fu">detectCores</span>())</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"../files/dual_hurdle_helpers.R"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>stan_file <span class="ot">&lt;-</span> <span class="st">"../files/dual_hurdle.stan"</span>     <span class="co"># dh_fit() looks in the working folder otherwise</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dat2 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"../files/study 2 data.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>dat2<span class="sc">$</span>social_proof <span class="ot">&lt;-</span> <span class="fu">factor</span>(dat2<span class="sc">$</span>social_proof)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>dat2<span class="sc">$</span>Graph        <span class="ot">&lt;-</span> <span class="fu">factor</span>(dat2<span class="sc">$</span>Graph)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We center distance to eliminate collinearity with the quadratic term, as in Study 1.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dist_mean <span class="ot">&lt;-</span> <span class="fu">mean</span>(dat2<span class="sc">$</span>AbsDiff_InEstAlg, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>dat2<span class="sc">$</span>Distance_c <span class="ot">&lt;-</span> dat2<span class="sc">$</span>AbsDiff_InEstAlg <span class="sc">-</span> dist_mean</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="preparing-the-model" class="level2">
+<h2 class="anchored" data-anchor-id="preparing-the-model">Preparing the Model</h2>
+<p>The fixed effects are the full three-way factorial of social proof, graph, and distance (linear and quadratic) in the decline, adopt and <span class="math inline">\(\mu\)</span> submodels. The precision submodel (<code>phi</code>) is intercept-only. Participants get random intercepts and random slopes for both distance terms. As before, <code>orig</code> stores the distance mean so results can be shown on the original scale.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dd <span class="ot">&lt;-</span> <span class="fu">dh_data</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  dat2, <span class="at">woa =</span> <span class="st">"WoA_truncated"</span>, <span class="at">id =</span> <span class="st">"GP_ID"</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">formula =</span> <span class="sc">~</span> social_proof <span class="sc">*</span> Graph <span class="sc">*</span> (Distance_c <span class="sc">+</span> <span class="fu">I</span>(Distance_c<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">phi     =</span> <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">random  =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> Distance_c <span class="sc">+</span> <span class="fu">I</span>(Distance_c<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">orig    =</span> <span class="fu">list</span>(<span class="at">Distance_c =</span> dist_mean))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stderr">
+<pre><code>553 of 4300 rows dropped (missing values).</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>N = 3747: decline 1068 (29%), adopt 1238 (33%), compromise 1441 (38%)</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Person-level variables: social_proof, Graph</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>dd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Dual hurdle data: 3747 trials, 215 levels of GP_ID 
+  decline  ~ (Intercept) + social_proof1 + Graph1 + Distance_c + I(Distance_c^2) + social_proof1:Graph1 + social_proof1:Distance_c + social_proof1:I(Distance_c^2) + Graph1:Distance_c + Graph1:I(Distance_c^2) + social_proof1:Graph1:Distance_c + social_proof1:Graph1:I(Distance_c^2)
+  adopt    ~ (Intercept) + social_proof1 + Graph1 + Distance_c + I(Distance_c^2) + social_proof1:Graph1 + social_proof1:Distance_c + social_proof1:I(Distance_c^2) + Graph1:Distance_c + Graph1:I(Distance_c^2) + social_proof1:Graph1:Distance_c + social_proof1:Graph1:I(Distance_c^2)
+  mu       ~ (Intercept) + social_proof1 + Graph1 + Distance_c + I(Distance_c^2) + social_proof1:Graph1 + social_proof1:Distance_c + social_proof1:I(Distance_c^2) + Graph1:Distance_c + Graph1:I(Distance_c^2) + social_proof1:Graph1:Distance_c + social_proof1:Graph1:I(Distance_c^2)
+  phi      ~ (Intercept)
+  random   : (Intercept) + Distance_c + I(Distance_c^2) | by GP_ID 
+  original scale for: Distance_c </code></pre>
+</div>
+</div>
+</section>
+<section id="create-toy-grid" class="level2">
+<h2 class="anchored" data-anchor-id="create-toy-grid">Create Toy Grid</h2>
+<p>The grid crosses both levels of social proof and graph with distances of 5, 15, 25, 35, 45 and 55 on the original scale.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>dist_vals <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">15</span>, <span class="dv">25</span>, <span class="dv">35</span>, <span class="dv">45</span>, <span class="dv">55</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>toy <span class="ot">&lt;-</span> <span class="fu">dh_toy</span>(dd, <span class="at">vary =</span> <span class="fu">c</span>(<span class="st">"social_proof"</span>, <span class="st">"Graph"</span>, <span class="st">"Distance_c"</span>),</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">at_orig =</span> <span class="fu">list</span>(<span class="at">Distance_c =</span> dist_vals))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stderr">
+<pre><code>Toy grid: 24 rows (social_proof x Graph x Distance_c)</code></pre>
+</div>
+</div>
+</section>
+<section id="fit-model" class="level2">
+<h2 class="anchored" data-anchor-id="fit-model">Fit Model</h2>
+<p>If the saved fit can be found, it is loaded instead of rerunning the model. Set <code>rerun &lt;- TRUE</code> to force a refit (needed whenever the model in <code>dd</code> changes). Also make sure <code>dual_hurdle.stan</code> is findable at the indicated path.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>rerun <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>fit_file <span class="ot">&lt;-</span> <span class="st">"study2_fit.rds"</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (rerun <span class="sc">||</span> <span class="sc">!</span><span class="fu">file.exists</span>(fit_file)) {</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">dh_fit</span>(dd, <span class="at">toy =</span> toy, <span class="at">seed =</span> <span class="dv">437</span>, </span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">stan_file =</span> <span class="st">"../files/dual_hurdle.stan"</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>                <span class="at">iter_warmup =</span> <span class="dv">1000</span>, <span class="at">iter_sampling =</span> <span class="dv">1000</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">adapt_delta =</span> <span class="fl">0.95</span>, <span class="at">max_treedepth =</span> <span class="dv">15</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>                <span class="at">show_exceptions =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dh_save</span>(res, fit_file)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">dh_load</span>(fit_file)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">message</span>(<span class="st">"Loaded saved fit from "</span>, fit_file, <span class="st">" (set rerun &lt;- TRUE to refit)."</span>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="diagnostics">Diagnostics</h2>
+<p>Check for divergent transitions, chains that differ from the others, and high <span class="math inline">\(\hat{R}\)</span> or low effective sample sizes. See <a href="https://mc-stan.org/learn-stan/diagnostics-warnings.html">here</a> for more information.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dh_diagnose</span>(res)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Per-chain sampler diagnostics (post-warmup)
+ chain divergent hit_max_treedepth   stepsize mean_leapfrog     ebfmi   mean_lp
+     1         0                 0 0.03462424           127 0.7295658 -2641.332
+     2         0                 0 0.03492647           127 0.7933181 -2644.445
+     3         0                 0 0.03260357           127 0.7832493 -2638.019
+     4         0                 0 0.02878169           127 0.8235465 -2636.402
+ iter
+ 1000
+ 1000
+ 1000
+ 1000
+
+Highest Rhat:
+                   parameter     Rhat  ess_bulk  ess_tail
+                   sd_1[4,2] 1.010514  622.6565  830.6349
+                   sd_1[3,3] 1.008871  414.3523  521.4922
+ adopt: social_proof1:Graph1 1.007005  471.6887 1000.6387
+        adopt: social_proof1 1.006958  529.2978 1043.5923
+               adopt: Graph1 1.005812  497.5623 1067.5959
+                   sd_1[3,2] 1.004886  860.6135 1498.4964
+                   sd_1[4,1] 1.004356  594.9381 1346.3158
+                  mu: Graph1 1.004324 1312.6494 2137.6343
+
+Lowest bulk ESS:
+                   parameter     Rhat ess_bulk  ess_tail
+                   sd_1[3,3] 1.008871 414.3523  521.4922
+                    a_std[2] 1.002336 469.4980  833.2535
+ adopt: social_proof1:Graph1 1.007005 471.6887 1000.6387
+               adopt: Graph1 1.005812 497.5623 1067.5959
+        adopt: social_proof1 1.006958 529.2978 1043.5923
+                   sd_1[4,1] 1.004356 594.9381 1346.3158
+                   sd_1[4,2] 1.010514 622.6565  830.6349
+      decline: social_proof1 1.003592 769.1685 1427.2848</code></pre>
+</div>
+</div>
+</section>
+<section id="posterior-predictive-check" class="level2">
+<h2 class="anchored" data-anchor-id="posterior-predictive-check">Posterior Predictive Check</h2>
+<p>The dark line is the observed distribution of <span class="math inline">\(WOA\)</span>. Each light line is one dataset simulated from the model using a single posterior draw. Ideally the dark line looks like it could be one of the light lines.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dh_ppc</span>(res)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="create-prediction-grid" class="level2">
+<h2 class="anchored" data-anchor-id="create-prediction-grid">Create Prediction Grid</h2>
+<p>Posterior predictive distributions at each combination of the toy-grid values.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">dh_predict</span>(res, toy)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="contrast-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="contrast-analysis">Contrast Analysis</h2>
+<p>Posterior differences between the two levels of each manipulation, within each level of the other manipulation and at each distance. <code>ewoa</code> is the expected WOA (Eq. 6: P(adopt) + <span class="math inline">\(\mu \cdot\)</span> P(compromise)). <code>p_gt0</code> is the posterior probability that the difference is positive.</p>
+<section id="social-proof-1-vs.-0" class="level3">
+<h3 class="anchored" data-anchor-id="social-proof-1-vs.-0">Social proof (1 vs.&nbsp;0)</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>outcomes <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"P_decline"</span>, <span class="st">"P_adopt"</span>, <span class="st">"P_compr"</span>, <span class="st">"ewoa"</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(outcomes, <span class="cf">function</span>(w)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dh_contrast</span>(pred, <span class="st">"social_proof"</span>, <span class="at">from =</span> <span class="dv">0</span>, <span class="at">to =</span> <span class="dv">1</span>, <span class="at">what =</span> w, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"Graph"</span>, <span class="st">"Distance_c"</span>))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     outcome             contrast Graph.f Distance_c.f        median
+1  P_decline social_proof : 1 - 0       0            5 -0.1055153881
+2  P_decline social_proof : 1 - 0       1            5 -0.1762314146
+3  P_decline social_proof : 1 - 0       0           15  0.0133024696
+4  P_decline social_proof : 1 - 0       1           15 -0.0196013334
+5  P_decline social_proof : 1 - 0       0           25  0.0044641388
+6  P_decline social_proof : 1 - 0       1           25 -0.0025152766
+7  P_decline social_proof : 1 - 0       0           35  0.0013176675
+8  P_decline social_proof : 1 - 0       1           35 -0.0009698140
+9  P_decline social_proof : 1 - 0       0           45  0.0006068338
+10 P_decline social_proof : 1 - 0       1           45 -0.0011202691
+11 P_decline social_proof : 1 - 0       0           55  0.0003940045
+12 P_decline social_proof : 1 - 0       1           55 -0.0035883601
+13   P_adopt social_proof : 1 - 0       0            5  0.0303398821
+14   P_adopt social_proof : 1 - 0       1            5  0.2506110855
+15   P_adopt social_proof : 1 - 0       0           15 -0.0328366869
+16   P_adopt social_proof : 1 - 0       1           15  0.2075162585
+17   P_adopt social_proof : 1 - 0       0           25 -0.0099258760
+18   P_adopt social_proof : 1 - 0       1           25  0.1071119654
+19   P_adopt social_proof : 1 - 0       0           35 -0.0007478223
+20   P_adopt social_proof : 1 - 0       1           35  0.0631639665
+21   P_adopt social_proof : 1 - 0       0           45  0.0048628564
+22   P_adopt social_proof : 1 - 0       1           45  0.0494328229
+23   P_adopt social_proof : 1 - 0       0           55  0.0150054228
+24   P_adopt social_proof : 1 - 0       1           55  0.0531359110
+25   P_compr social_proof : 1 - 0       0            5  0.0726018222
+26   P_compr social_proof : 1 - 0       1            5 -0.0746938998
+27   P_compr social_proof : 1 - 0       0           15  0.0205432788
+28   P_compr social_proof : 1 - 0       1           15 -0.1855236717
+29   P_compr social_proof : 1 - 0       0           25  0.0039007408
+30   P_compr social_proof : 1 - 0       1           25 -0.1039466018
+31   P_compr social_proof : 1 - 0       0           35 -0.0016349562
+32   P_compr social_proof : 1 - 0       1           35 -0.0617667383
+33   P_compr social_proof : 1 - 0       0           45 -0.0063189288
+34   P_compr social_proof : 1 - 0       1           45 -0.0474044794
+35   P_compr social_proof : 1 - 0       0           55 -0.0159488120
+36   P_compr social_proof : 1 - 0       1           55 -0.0435838954
+37      ewoa social_proof : 1 - 0       0            5  0.0754635840
+38      ewoa social_proof : 1 - 0       1            5  0.2039349196
+39      ewoa social_proof : 1 - 0       0           15 -0.0170696470
+40      ewoa social_proof : 1 - 0       1           15  0.1070230152
+41      ewoa social_proof : 1 - 0       0           25 -0.0029450854
+42      ewoa social_proof : 1 - 0       1           25  0.0813858026
+43      ewoa social_proof : 1 - 0       0           35  0.0009881991
+44      ewoa social_proof : 1 - 0       1           35  0.0747627736
+45      ewoa social_proof : 1 - 0       0           45 -0.0007289991
+46      ewoa social_proof : 1 - 0       1           45  0.0688909866
+47      ewoa social_proof : 1 - 0       0           55 -0.0030555280
+48      ewoa social_proof : 1 - 0       1           55  0.0611307531
+              lo           hi   p_gt0
+1  -0.3251310460 0.1294638952 0.18275
+2  -0.3523059636 0.0160883050 0.03800
+3  -0.0536263139 0.0965370003 0.66300
+4  -0.0720311766 0.0149436647 0.11500
+5  -0.0056284792 0.0275559990 0.81575
+6  -0.0148183924 0.0032582800 0.14375
+7  -0.0015188589 0.0102905278 0.84175
+8  -0.0076635643 0.0009932767 0.11875
+9  -0.0017528974 0.0083289490 0.79350
+10 -0.0130025739 0.0008121178 0.09750
+11 -0.0083439755 0.0165000797 0.70900
+12 -0.0870261377 0.0022594131 0.09125
+13 -0.2183751796 0.2816358702 0.59925
+14 -0.0157361910 0.4883230602 0.96650
+15 -0.2748272166 0.2013111847 0.38150
+16  0.0038770692 0.4529926342 0.97650
+17 -0.1869360476 0.1565684766 0.44275
+18  0.0027543838 0.3103109871 0.97825
+19 -0.1304724203 0.1258079355 0.49500
+20 -0.0005792462 0.2300232783 0.97400
+21 -0.1359530768 0.1575165015 0.53950
+22 -0.0100945876 0.2342027347 0.94700
+23 -0.2418475002 0.2973419037 0.58225
+24 -0.0572499231 0.3596759518 0.86875
+25 -0.0541174274 0.1891425544 0.87550
+26 -0.2237733710 0.0848773921 0.16725
+27 -0.2087436867 0.2415803458 0.58250
+28 -0.4253659506 0.0171998335 0.03675
+29 -0.1613856507 0.1786280658 0.52525
+30 -0.3067601550 0.0004267057 0.02600
+31 -0.1272185496 0.1265233041 0.48850
+32 -0.2270697773 0.0019746948 0.02950
+33 -0.1580756772 0.1360200046 0.45125
+34 -0.2335701913 0.0123030682 0.06675
+35 -0.2959183645 0.2391038319 0.40775
+36 -0.3516781633 0.0953400519 0.20825
+37 -0.1605665405 0.2991315649 0.74675
+38 -0.0119719371 0.3905967701 0.96850
+39 -0.1296424092 0.0908478841 0.37400
+40  0.0138564453 0.2047893376 0.99000
+41 -0.0781122578 0.0693973151 0.46750
+42  0.0083291716 0.1598030886 0.98475
+43 -0.0736258864 0.0723605104 0.51100
+44 -0.0027641418 0.1523064227 0.97100
+45 -0.0920446217 0.0922668503 0.49125
+46 -0.0298189086 0.1719141737 0.90850
+47 -0.1492419222 0.1551600791 0.48775
+48 -0.1021182462 0.2380488319 0.77950</code></pre>
+</div>
+</div>
+</section>
+<section id="graph-1-vs.-0" class="level3">
+<h3 class="anchored" data-anchor-id="graph-1-vs.-0">Graph (1 vs.&nbsp;0)</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(outcomes, <span class="cf">function</span>(w)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dh_contrast</span>(pred, <span class="st">"Graph"</span>, <span class="at">from =</span> <span class="dv">0</span>, <span class="at">to =</span> <span class="dv">1</span>, <span class="at">what =</span> w, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"social_proof"</span>, <span class="st">"Distance_c"</span>))))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     outcome      contrast social_proof.f Distance_c.f        median
+1  P_decline Graph : 1 - 0              0            5 -0.0852466167
+2  P_decline Graph : 1 - 0              1            5 -0.1576559774
+3  P_decline Graph : 1 - 0              0           15 -0.0071452538
+4  P_decline Graph : 1 - 0              1           15 -0.0409515515
+5  P_decline Graph : 1 - 0              0           25  0.0005643082
+6  P_decline Graph : 1 - 0              1           25 -0.0065602630
+7  P_decline Graph : 1 - 0              0           35  0.0006444971
+8  P_decline Graph : 1 - 0              1           35 -0.0016717431
+9  P_decline Graph : 1 - 0              0           45  0.0009746008
+10 P_decline Graph : 1 - 0              1           45 -0.0007437348
+11 P_decline Graph : 1 - 0              0           55  0.0033252604
+12 P_decline Graph : 1 - 0              1           55 -0.0004892888
+13   P_adopt Graph : 1 - 0              0            5 -0.0450315183
+14   P_adopt Graph : 1 - 0              1            5  0.1691644238
+15   P_adopt Graph : 1 - 0              0           15 -0.1424740518
+16   P_adopt Graph : 1 - 0              1           15  0.0950552763
+17   P_adopt Graph : 1 - 0              0           25 -0.0767495837
+18   P_adopt Graph : 1 - 0              1           25  0.0367602704
+19   P_adopt Graph : 1 - 0              0           35 -0.0464770470
+20   P_adopt Graph : 1 - 0              1           35  0.0143989779
+21   P_adopt Graph : 1 - 0              0           45 -0.0381460716
+22   P_adopt Graph : 1 - 0              1           45  0.0038375427
+23   P_adopt Graph : 1 - 0              0           55 -0.0445183354
+24   P_adopt Graph : 1 - 0              1           55 -0.0076313520
+25   P_compr Graph : 1 - 0              0            5  0.1315494425
+26   P_compr Graph : 1 - 0              1            5 -0.0151795440
+27   P_compr Graph : 1 - 0              0           15  0.1546042484
+28   P_compr Graph : 1 - 0              1           15 -0.0478462730
+29   P_compr Graph : 1 - 0              0           25  0.0761165875
+30   P_compr Graph : 1 - 0              1           25 -0.0283781016
+31   P_compr Graph : 1 - 0              0           35  0.0455984840
+32   P_compr Graph : 1 - 0              1           35 -0.0113937656
+33   P_compr Graph : 1 - 0              0           45  0.0365435468
+34   P_compr Graph : 1 - 0              1           45 -0.0022375107
+35   P_compr Graph : 1 - 0              0           55  0.0343159476
+36   P_compr Graph : 1 - 0              1           55  0.0096070654
+37      ewoa Graph : 1 - 0              0            5  0.0388405864
+38      ewoa Graph : 1 - 0              1            5  0.1591980251
+39      ewoa Graph : 1 - 0              0           15 -0.0629357158
+40      ewoa Graph : 1 - 0              1           15  0.0607696642
+41      ewoa Graph : 1 - 0              0           25 -0.0693042048
+42      ewoa Graph : 1 - 0              1           25  0.0141033439
+43      ewoa Graph : 1 - 0              0           35 -0.0721091966
+44      ewoa Graph : 1 - 0              1           35  0.0016879339
+45      ewoa Graph : 1 - 0              0           45 -0.0720305697
+46      ewoa Graph : 1 - 0              1           45 -0.0028809362
+47      ewoa Graph : 1 - 0              0           55 -0.0735830033
+48      ewoa Graph : 1 - 0              1           55 -0.0064373555
+             lo            hi   p_gt0
+1  -0.291213852  0.1302678931 0.21275
+2  -0.347557218  0.0395298020 0.06075
+3  -0.069597766  0.0466199900 0.38375
+4  -0.118352501  0.0051694495 0.03900
+5  -0.008863480  0.0126320930 0.57775
+6  -0.030319233  0.0012831326 0.05075
+7  -0.002193954  0.0072637842 0.75250
+8  -0.010600376  0.0007270361 0.08025
+9  -0.001349949  0.0124987534 0.85475
+10 -0.008789990  0.0012162861 0.13950
+11 -0.003345160  0.0896937496 0.87675
+12 -0.017015785  0.0068688133 0.24575
+13 -0.289736697  0.1850224304 0.35875
+14 -0.093081405  0.4280507380 0.89225
+15 -0.366678131  0.0253396140 0.05250
+16 -0.149694099  0.3530358890 0.77075
+17 -0.242819224  0.0066454611 0.03575
+18 -0.128917210  0.2416223059 0.68000
+19 -0.176319247  0.0053843317 0.04125
+20 -0.108316903  0.1837188681 0.60350
+21 -0.174294595  0.0146599287 0.07125
+22 -0.141440200  0.1903586762 0.53175
+23 -0.290495250  0.0664517844 0.14475
+24 -0.278786472  0.2988341628 0.45550
+25  0.004699098  0.2548248390 0.98025
+26 -0.157124315  0.1353446004 0.41925
+27 -0.023401809  0.3675366989 0.95775
+28 -0.299454232  0.1910962807 0.35450
+29 -0.008934858  0.2409146306 0.95900
+30 -0.233106177  0.1382935721 0.36100
+31 -0.007725143  0.1758248713 0.95175
+32 -0.179547016  0.1094047834 0.41200
+33 -0.018863911  0.1736481770 0.90650
+34 -0.188099779  0.1419277621 0.48200
+35 -0.104897585  0.2855873604 0.76350
+36 -0.295785715  0.2789301936 0.55425
+37 -0.178867274  0.2438374983 0.62700
+38 -0.052321607  0.3724712208 0.92600
+39 -0.163395518  0.0288841928 0.08700
+40 -0.047412290  0.1714011097 0.86050
+41 -0.144374443 -0.0032082195 0.02000
+42 -0.063099839  0.0963678656 0.63800
+43 -0.148734630  0.0005756948 0.02550
+44 -0.077531826  0.0820392167 0.51750
+45 -0.172243989  0.0244270621 0.07125
+46 -0.107232812  0.0953317190 0.48075
+47 -0.242371062  0.0911764272 0.18675
+48 -0.175031476  0.1515938726 0.46075</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="decline-adopt-compromise-plots" class="level2">
+<h2 class="anchored" data-anchor-id="decline-adopt-compromise-plots">Decline, Adopt, Compromise Plots</h2>
+<p>Social proof on the x axis, distance as colour, and graph in separate panels.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>(fig8  <span class="ot">&lt;-</span> <span class="fu">dh_plot</span>(pred, <span class="st">"P_decline"</span>, <span class="at">x =</span> <span class="st">"social_proof"</span>, <span class="at">fill =</span> <span class="st">"Distance_c"</span>, <span class="at">facet_cols =</span> <span class="st">"Graph"</span>,</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">xlab =</span> <span class="st">"Social Proof"</span>, <span class="at">fill_lab =</span> <span class="st">"Distance"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="1056"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>(fig9  <span class="ot">&lt;-</span> <span class="fu">dh_plot</span>(pred, <span class="st">"P_adopt"</span>,   <span class="at">x =</span> <span class="st">"social_proof"</span>, <span class="at">fill =</span> <span class="st">"Distance_c"</span>, <span class="at">facet_cols =</span> <span class="st">"Graph"</span>,</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">xlab =</span> <span class="st">"Social Proof"</span>, <span class="at">fill_lab =</span> <span class="st">"Distance"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-14-2.png" class="img-fluid figure-img" width="1056"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>(fig10 <span class="ot">&lt;-</span> <span class="fu">dh_plot</span>(pred, <span class="st">"P_compr"</span>,   <span class="at">x =</span> <span class="st">"social_proof"</span>, <span class="at">fill =</span> <span class="st">"Distance_c"</span>, <span class="at">facet_cols =</span> <span class="st">"Graph"</span>,</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">xlab =</span> <span class="st">"Social Proof"</span>, <span class="at">fill_lab =</span> <span class="st">"Distance"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-14-3.png" class="img-fluid figure-img" width="1056"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="full-woa-plot" class="level2">
+<h2 class="anchored" data-anchor-id="full-woa-plot">Full WOA Plot</h2>
+<p>Circles are posterior predictive means of compromise draws only; triangles include the 0s and 1s.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>(fig11 <span class="ot">&lt;-</span> <span class="fu">dh_plot</span>(pred, <span class="st">"woa"</span>, <span class="at">x =</span> <span class="st">"social_proof"</span>, <span class="at">fill =</span> <span class="st">"Distance_c"</span>, <span class="at">facet_rows =</span> <span class="st">"Graph"</span>,</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">xlab =</span> <span class="st">"Social Proof"</span>, <span class="at">fill_lab =</span> <span class="st">"Distance"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="individual-differences-plot" class="level2">
+<h2 class="anchored" data-anchor-id="individual-differences-plot">Individual Differences Plot</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>(fig12 <span class="ot">&lt;-</span> <span class="fu">dh_plot_persons</span>(res))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="moderators" class="level1">
+<h1>Moderators</h1>
+<p>Now we replace the manipulations with two person-level moderators of distance and its quadratic term: algorithm predisposition and years of experience (<code>GP_experience</code>). We center them first, at the mean across persons (one value per participant).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>persons  <span class="ot">&lt;-</span> dat2[<span class="sc">!</span><span class="fu">duplicated</span>(dat2<span class="sc">$</span>GP_ID), ]</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>ap_mean  <span class="ot">&lt;-</span> <span class="fu">mean</span>(persons<span class="sc">$</span>Algorithm_predisposition, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>exp_mean <span class="ot">&lt;-</span> <span class="fu">mean</span>(persons<span class="sc">$</span>GP_experience, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>dat2<span class="sc">$</span>AlgPred_c    <span class="ot">&lt;-</span> dat2<span class="sc">$</span>Algorithm_predisposition <span class="sc">-</span> ap_mean</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>dat2<span class="sc">$</span>Experience_c <span class="ot">&lt;-</span> dat2<span class="sc">$</span>GP_experience <span class="sc">-</span> exp_mean</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="set-up-the-model" class="level2">
+<h2 class="anchored" data-anchor-id="set-up-the-model">Set Up the Model</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>dd_mod <span class="ot">&lt;-</span> <span class="fu">dh_data</span>(</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  dat2, <span class="at">woa =</span> <span class="st">"WoA_truncated"</span>, <span class="at">id =</span> <span class="st">"GP_ID"</span>,</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">formula =</span> <span class="sc">~</span> (AlgPred_c <span class="sc">+</span> Experience_c) <span class="sc">*</span> (Distance_c <span class="sc">+</span> <span class="fu">I</span>(Distance_c<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">phi     =</span> <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">random  =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> Distance_c <span class="sc">+</span> <span class="fu">I</span>(Distance_c<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">orig    =</span> <span class="fu">list</span>(<span class="at">Distance_c =</span> dist_mean, <span class="at">AlgPred_c =</span> ap_mean, <span class="at">Experience_c =</span> exp_mean))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stderr">
+<pre><code>623 of 4300 rows dropped (missing values).</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>N = 3677: decline 1048 (29%), adopt 1206 (33%), compromise 1423 (39%)</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Person-level variables: AlgPred_c, Experience_c</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>dd_mod   <span class="co"># both moderators should be listed as person-level variables</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Dual hurdle data: 3677 trials, 211 levels of GP_ID 
+  decline  ~ (Intercept) + AlgPred_c + Experience_c + Distance_c + I(Distance_c^2) + AlgPred_c:Distance_c + AlgPred_c:I(Distance_c^2) + Experience_c:Distance_c + Experience_c:I(Distance_c^2)
+  adopt    ~ (Intercept) + AlgPred_c + Experience_c + Distance_c + I(Distance_c^2) + AlgPred_c:Distance_c + AlgPred_c:I(Distance_c^2) + Experience_c:Distance_c + Experience_c:I(Distance_c^2)
+  mu       ~ (Intercept) + AlgPred_c + Experience_c + Distance_c + I(Distance_c^2) + AlgPred_c:Distance_c + AlgPred_c:I(Distance_c^2) + Experience_c:Distance_c + Experience_c:I(Distance_c^2)
+  phi      ~ (Intercept)
+  random   : (Intercept) + Distance_c + I(Distance_c^2) | by GP_ID 
+  original scale for: Distance_c, AlgPred_c, Experience_c </code></pre>
+</div>
+</div>
+</section>
+<section id="create-toy-datasets" class="level2">
+<h2 class="anchored" data-anchor-id="create-toy-datasets">Create Toy Datasets</h2>
+<p>One grid per moderator: that moderator at −1 SD, the mean and +1 SD (SD across persons), the other moderator held at its mean, and distance at the same six values.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>toy_ap  <span class="ot">&lt;-</span> <span class="fu">dh_toy</span>(dd_mod, <span class="at">vary =</span> <span class="fu">c</span>(<span class="st">"Distance_c"</span>, <span class="st">"AlgPred_c"</span>),</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">at_orig =</span> <span class="fu">list</span>(<span class="at">Distance_c =</span> dist_vals))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stderr">
+<pre><code>Held constant: Experience_c = -1.51e-16</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Toy grid: 18 rows (Distance_c x AlgPred_c)</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>toy_exp <span class="ot">&lt;-</span> <span class="fu">dh_toy</span>(dd_mod, <span class="at">vary =</span> <span class="fu">c</span>(<span class="st">"Distance_c"</span>, <span class="st">"Experience_c"</span>),</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>                  <span class="at">at_orig =</span> <span class="fu">list</span>(<span class="at">Distance_c =</span> dist_vals))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stderr">
+<pre><code>Held constant: AlgPred_c = -0.0236</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Toy grid: 18 rows (Distance_c x Experience_c)</code></pre>
+</div>
+</div>
+</section>
+<section id="run-moderation-model" class="level2">
+<h2 class="anchored" data-anchor-id="run-moderation-model">Run Moderation Model</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>rerun <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>fit_file <span class="ot">&lt;-</span> <span class="st">"study2_moderators_fit.rds"</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (rerun <span class="sc">||</span> <span class="sc">!</span><span class="fu">file.exists</span>(fit_file)) {</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  res_mod <span class="ot">&lt;-</span> <span class="fu">dh_fit</span>(dd_mod, <span class="at">toy =</span> toy_ap, <span class="at">seed =</span> <span class="dv">747164</span>, </span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">stan_file =</span> <span class="st">"../files/dual_hurdle.stan"</span>,</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>                    <span class="at">iter_warmup =</span> <span class="dv">1000</span>, <span class="at">iter_sampling =</span> <span class="dv">1000</span>,</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>                    <span class="at">adapt_delta =</span> <span class="fl">0.95</span>, <span class="at">max_treedepth =</span> <span class="dv">15</span>,</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>                    <span class="at">show_exceptions =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dh_save</span>(res_mod, fit_file)</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>  res_mod <span class="ot">&lt;-</span> <span class="fu">dh_load</span>(fit_file)</span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">message</span>(<span class="st">"Loaded saved fit from "</span>, fit_file, <span class="st">" (set rerun &lt;- TRUE to refit)."</span>)</span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="diagnostics-1" class="level2">
+<h2 class="anchored" data-anchor-id="diagnostics-1">Diagnostics</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dh_diagnose</span>(res_mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Per-chain sampler diagnostics (post-warmup)
+ chain divergent hit_max_treedepth   stepsize mean_leapfrog     ebfmi   mean_lp
+     1         0                 0 0.04119634       127.000 0.7229949 -2575.638
+     2         0                 0 0.03981541       127.000 0.7654875 -2571.743
+     3         0                 0 0.03902706       127.000 0.7810271 -2576.339
+     4         0                 0 0.04993411        77.592 0.7632144 -2573.634
+ iter
+ 1000
+ 1000
+ 1000
+ 1000
+
+Highest Rhat:
+                parameter     Rhat  ess_bulk  ess_tail
+                sd_1[2,3] 1.010612  562.6694 1423.7886
+                sd_1[1,3] 1.007258  814.1417 1626.5904
+         adopt: AlgPred_c 1.006551  667.5970  950.6342
+                sd_1[4,2] 1.006341  668.4817 1236.5891
+                sd_1[2,2] 1.005766 1140.6344 2244.5852
+ decline: I(Distance_c^2) 1.005415 1801.4129 2125.6819
+                sd_1[4,3] 1.005057 1136.4806 1735.3742
+                 a_std[2] 1.004577  541.0936 1025.6929
+
+Lowest bulk ESS:
+           parameter     Rhat ess_bulk  ess_tail
+            a_std[2] 1.004577 541.0936 1025.6929
+           sd_1[2,3] 1.010612 562.6694 1423.7886
+           sd_1[4,1] 1.002046 579.2840  801.9550
+           sd_1[3,3] 1.002136 583.9696  699.4383
+    adopt: AlgPred_c 1.006551 667.5970  950.6342
+           sd_1[4,2] 1.006341 668.4817 1236.5891
+ adopt: Experience_c 1.001113 722.2231 1516.9489
+           sd_1[1,3] 1.007258 814.1417 1626.5904</code></pre>
+</div>
+</div>
+</section>
+<section id="posterior-predictive-check-1" class="level2">
+<h2 class="anchored" data-anchor-id="posterior-predictive-check-1">Posterior Predictive Check</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dh_ppc</span>(res_mod)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="contrast-analyses" class="level2">
+<h2 class="anchored" data-anchor-id="contrast-analyses">Contrast Analyses</h2>
+<p>Differences between +1 SD and −1 SD of each moderator, at each distance.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>pred_ap  <span class="ot">&lt;-</span> <span class="fu">dh_predict</span>(res_mod, toy_ap)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>pred_exp <span class="ot">&lt;-</span> <span class="fu">dh_predict</span>(res_mod, toy_exp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="algorithm-predisposition-1-sd-vs.-1-sd" class="level3">
+<h3 class="anchored" data-anchor-id="algorithm-predisposition-1-sd-vs.-1-sd">Algorithm predisposition (+1 SD vs.&nbsp;−1 SD)</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(outcomes, <span class="cf">function</span>(w)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dh_contrast</span>(pred_ap, <span class="st">"AlgPred_c"</span>, <span class="at">from =</span> <span class="st">"-1 SD"</span>, <span class="at">to =</span> <span class="st">"+1 SD"</span>, <span class="at">what =</span> w, <span class="at">by =</span> <span class="st">"Distance_c"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     outcome                  contrast Distance_c.f        median           lo
+1  P_decline AlgPred_c : +1 SD - -1 SD            5 -0.0970642999 -0.253701531
+2  P_decline AlgPred_c : +1 SD - -1 SD           15 -0.0196360045 -0.065052198
+3  P_decline AlgPred_c : +1 SD - -1 SD           25 -0.0026250686 -0.012883946
+4  P_decline AlgPred_c : +1 SD - -1 SD           35 -0.0007505846 -0.005224914
+5  P_decline AlgPred_c : +1 SD - -1 SD           45 -0.0004955377 -0.006011103
+6  P_decline AlgPred_c : +1 SD - -1 SD           55 -0.0007057248 -0.022422781
+7    P_adopt AlgPred_c : +1 SD - -1 SD            5  0.0901938634 -0.109295920
+8    P_adopt AlgPred_c : +1 SD - -1 SD           15  0.0538535295 -0.108464274
+9    P_adopt AlgPred_c : +1 SD - -1 SD           25  0.0229651835 -0.067144933
+10   P_adopt AlgPred_c : +1 SD - -1 SD           35  0.0099832370 -0.050045333
+11   P_adopt AlgPred_c : +1 SD - -1 SD           45  0.0039371911 -0.062542985
+12   P_adopt AlgPred_c : +1 SD - -1 SD           55 -0.0031322261 -0.134922596
+13   P_compr AlgPred_c : +1 SD - -1 SD            5  0.0063391639 -0.092807742
+14   P_compr AlgPred_c : +1 SD - -1 SD           15 -0.0330586933 -0.193211930
+15   P_compr AlgPred_c : +1 SD - -1 SD           25 -0.0202001029 -0.122320343
+16   P_compr AlgPred_c : +1 SD - -1 SD           35 -0.0091602916 -0.078592184
+17   P_compr AlgPred_c : +1 SD - -1 SD           45 -0.0029514483 -0.074023451
+18   P_compr AlgPred_c : +1 SD - -1 SD           55  0.0056753941 -0.111067691
+19      ewoa AlgPred_c : +1 SD - -1 SD            5  0.0998067233 -0.071606704
+20      ewoa AlgPred_c : +1 SD - -1 SD           15  0.0455089385 -0.025842610
+21      ewoa AlgPred_c : +1 SD - -1 SD           25  0.0258252974 -0.026753333
+22      ewoa AlgPred_c : +1 SD - -1 SD           35  0.0214834125 -0.034236051
+23      ewoa AlgPred_c : +1 SD - -1 SD           45  0.0230610475 -0.044323895
+24      ewoa AlgPred_c : +1 SD - -1 SD           55  0.0260478591 -0.084061617
+             hi   p_gt0
+1  0.0712245079 0.11775
+2  0.0161178124 0.13950
+3  0.0031939009 0.16750
+4  0.0011123034 0.17400
+5  0.0009232603 0.19050
+6  0.0031461562 0.23250
+7  0.2832630005 0.82000
+8  0.2166120341 0.76025
+9  0.1258297954 0.71500
+10 0.0793266369 0.65425
+11 0.0745744862 0.57250
+12 0.1126047249 0.45925
+13 0.1146030526 0.54575
+14 0.1234091210 0.33475
+15 0.0705391801 0.31575
+16 0.0507039330 0.36400
+17 0.0635172953 0.44875
+18 0.1419266091 0.56325
+19 0.2618857484 0.88050
+20 0.1151171744 0.89325
+21 0.0773408544 0.83350
+22 0.0749753609 0.77850
+23 0.0915043948 0.74050
+24 0.1291722184 0.68375</code></pre>
+</div>
+</div>
+</section>
+<section id="experience-1-sd-vs.-1-sd" class="level3">
+<h3 class="anchored" data-anchor-id="experience-1-sd-vs.-1-sd">Experience (+1 SD vs.&nbsp;−1 SD)</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(outcomes, <span class="cf">function</span>(w)</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dh_contrast</span>(pred_exp, <span class="st">"Experience_c"</span>, <span class="at">from =</span> <span class="st">"-1 SD"</span>, <span class="at">to =</span> <span class="st">"+1 SD"</span>, <span class="at">what =</span> w, <span class="at">by =</span> <span class="st">"Distance_c"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     outcome                     contrast Distance_c.f       median
+1  P_decline Experience_c : +1 SD - -1 SD            5 -0.162746868
+2  P_decline Experience_c : +1 SD - -1 SD           15 -0.046764220
+3  P_decline Experience_c : +1 SD - -1 SD           25 -0.007036023
+4  P_decline Experience_c : +1 SD - -1 SD           35 -0.002015816
+5  P_decline Experience_c : +1 SD - -1 SD           45 -0.001259631
+6  P_decline Experience_c : +1 SD - -1 SD           55 -0.001657279
+7    P_adopt Experience_c : +1 SD - -1 SD            5  0.040310864
+8    P_adopt Experience_c : +1 SD - -1 SD           15 -0.039130983
+9    P_adopt Experience_c : +1 SD - -1 SD           25 -0.026602654
+10   P_adopt Experience_c : +1 SD - -1 SD           35 -0.021628031
+11   P_adopt Experience_c : +1 SD - -1 SD           45 -0.027173628
+12   P_adopt Experience_c : +1 SD - -1 SD           55 -0.049371736
+13   P_compr Experience_c : +1 SD - -1 SD            5  0.120275786
+14   P_compr Experience_c : +1 SD - -1 SD           15  0.090033055
+15   P_compr Experience_c : +1 SD - -1 SD           25  0.034942707
+16   P_compr Experience_c : +1 SD - -1 SD           35  0.024447770
+17   P_compr Experience_c : +1 SD - -1 SD           45  0.028842175
+18   P_compr Experience_c : +1 SD - -1 SD           55  0.053925409
+19      ewoa Experience_c : +1 SD - -1 SD            5  0.108841147
+20      ewoa Experience_c : +1 SD - -1 SD           15  0.038735026
+21      ewoa Experience_c : +1 SD - -1 SD           25  0.033252243
+22      ewoa Experience_c : +1 SD - -1 SD           35  0.029726447
+23      ewoa Experience_c : +1 SD - -1 SD           45  0.008457012
+24      ewoa Experience_c : +1 SD - -1 SD           55 -0.037633623
+             lo            hi   p_gt0
+1  -0.314619074 -0.0010080789 0.02400
+2  -0.107903120 -0.0092436870 0.00425
+3  -0.022810591 -0.0008636016 0.00900
+4  -0.008954246 -0.0001066562 0.01725
+5  -0.008987389  0.0001212586 0.03950
+6  -0.025605197  0.0022291388 0.10350
+7  -0.154582803  0.2363471151 0.65350
+8  -0.205659303  0.1265736366 0.31575
+9  -0.135188219  0.0661168741 0.26575
+10 -0.104427900  0.0374176342 0.20950
+11 -0.123769308  0.0318410523 0.16150
+12 -0.248222414  0.0558091035 0.14275
+13  0.017727105  0.2283945307 0.98650
+14 -0.075584808  0.2509011719 0.86250
+15 -0.059273953  0.1412583212 0.78850
+16 -0.035199227  0.1058480081 0.81525
+17 -0.030408673  0.1261380881 0.85550
+18 -0.054792532  0.2549129477 0.87250
+19 -0.060077242  0.2721349968 0.89500
+20 -0.039957294  0.1137633439 0.84200
+21 -0.022531130  0.0862318702 0.88475
+22 -0.029703757  0.0855877587 0.85550
+23 -0.062733954  0.0771309524 0.59825
+24 -0.147663603  0.0712847582 0.24400</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="decline-adopt-compromise-and-woa-plots" class="level2">
+<h2 class="anchored" data-anchor-id="decline-adopt-compromise-and-woa-plots">Decline, Adopt, Compromise and WOA Plots</h2>
+<section id="algorithm-predisposition" class="level3">
+<h3 class="anchored" data-anchor-id="algorithm-predisposition">Algorithm Predisposition</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>p_ap <span class="ot">&lt;-</span> <span class="fu">dh_plot_all</span>(pred_ap, <span class="at">x =</span> <span class="st">"Distance_c"</span>, <span class="at">fill =</span> <span class="st">"AlgPred_c"</span>,</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">xlab =</span> <span class="st">"Distance"</span>, <span class="at">fill_lab =</span> <span class="st">"Algorithm predisposition"</span>)</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>p_ap<span class="sc">$</span>decline; p_ap<span class="sc">$</span>adopt; p_ap<span class="sc">$</span>compromise; p_ap<span class="sc">$</span>woa</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-26-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-26-2.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-26-3.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-26-4.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="experience" class="level3">
+<h3 class="anchored" data-anchor-id="experience">Experience</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>p_exp <span class="ot">&lt;-</span> <span class="fu">dh_plot_all</span>(pred_exp, <span class="at">x =</span> <span class="st">"Distance_c"</span>, <span class="at">fill =</span> <span class="st">"Experience_c"</span>,</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">xlab =</span> <span class="st">"Distance"</span>, <span class="at">fill_lab =</span> <span class="st">"Experience"</span>)</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>p_exp<span class="sc">$</span>decline; p_exp<span class="sc">$</span>adopt; p_exp<span class="sc">$</span>compromise; p_exp<span class="sc">$</span>woa</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-27-2.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-27-3.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-27-4.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+
+
+</section>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/github\.com\/mhimmelstein3\/kostopoulou-himmelstein-dual-hurdle\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>This page is built with ❤️ and <a href="https://quarto.org/">Quarto</a>.</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
