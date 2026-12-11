@@ -1,0 +1,309 @@
+---
+title: "Study 1 data"
+format: 
+  html:
+    code-fold: true
+editor: source
+html-table-processing: none
+---
+
+# Original Model
+
+## Setup
+
+First we need to load `cmdstanr` and `tidyverse` as well as source `dual_hurdle_helpers.R`, then load the data. 
+
+```{r}
+#| message: false
+#| warning: false
+library(cmdstanr)
+library(ggplot2)
+options(mc.cores = parallel::detectCores())
+source("../files/dual_hurdle_helpers.R")         
+```
+
+```{r}
+dat <- read.csv("../files/study 1 data.csv")
+```
+
+
+We also need to center the distance variable to eliminate collinearity with the quadratic term
+
+```{r}
+dist_mean <- mean(dat$AbsDiff_InEst_minus_Alg, na.rm = TRUE)
+dat$Distance_c <- dat$AbsDiff_InEst_minus_Alg - dist_mean
+```
+
+
+## Preparing the Model
+
+The `dh_data()` function prepares the formulae for each submodel separately. The `formula` argument is the generic formula we want to specify for all or most submodels. Submodels can also be specified separately. This might come up if there are very low rates of adoption and you want to remove fixed or random effects, or if the model on the precision (`phi`) is creating convergence problems. You just just specify something like `phi = ~ 1` to remove the predictors on `phi`. We also enter the original mean for the distance variable so it can be "uncentered" later. 
+
+```{r}
+dd <- dh_data(
+  dat, woa = "WoA_truncated", id = "GP_ID",
+  formula = ~ Information_condition * (Distance_c + I(Distance_c^2)),
+  random  = ~ 1 + Distance_c + I(Distance_c^2),
+  orig    = list(Distance_c = dist_mean))   
+
+dd
+```
+
+## Create Toy Grid
+
+Next we want to create the toy grid. This specifies the conditional values we are going to use in our plots. By default, for continuous variables, it would use the mean and +/- 1 SD, but in this case I'm going to prescribe a sequence of values for distance, and use `at_orig` to specify the original mean to "uncenter" the results. For factors it will use all factor levels.
+
+```{r}
+dist_vals <- c(5, 15, 25, 35, 45, 55)
+toy <- dh_toy(dd, vary = c("Information_condition", "Distance_c"),
+              at_orig = list(Distance_c = dist_vals))
+```
+
+
+## Fit Model
+
+Now we fit and save the model. If the fitted object can be found, it will load the fitted object instead of rerunning. You can force it to rerun by setting `rerun <- TRUE`. Also make sure `dual_hurdle.stan` is findable at the indicated path.
+
+
+```{r}
+#| message: false
+#| warning: false
+rerun <- FALSE                
+fit_file <- "study1_fit.rds"
+
+if (rerun || !file.exists(fit_file)) {
+  res <- dh_fit(dd, toy = toy, seed = 8756,
+                stan_file = "../files/dual_hurdle.stan",
+                iter_warmup = 1000, iter_sampling = 1000,
+                adapt_delta = 0.95, max_treedepth = 12,
+                show_exceptions = FALSE)
+  dh_save(res, fit_file)
+} else {
+  res <- dh_load(fit_file)
+  message("Loaded saved fit from ", fit_file, " (set rerun <- TRUE to refit).")
+}
+```
+
+
+## Diagnostics
+
+If necessary, check for convergence problems. There was one divergent transition, which we can ignore for now (I may try to fix this later but it shouldn't be a problem). See [here](https://mc-stan.org/learn-stan/diagnostics-warnings.html) for more information.
+
+```{r}
+dh_diagnose(res)  
+
+
+```
+
+
+## Posterior Predictive Check
+
+This is a graphical check of the model. The dark line is the actual distribution of $WOA$. The lighter colored lines each represent the predicted values from one of the MCMC chains. Ideally, the dark line will track along the light colored lines. The fit here isn't completey perfect, but it seems OK.
+
+```{r}
+dh_ppc(res)
+```
+
+## Create Prediction Grid
+
+Now we use the toy dataset to obtain posterior predictive distributions at each combination of the prescribed values
+
+```{r}
+pred <- dh_predict(res)
+```
+
+## Contrast Analysis
+
+This is a new way to probe the interaction, sort of like simple main effects. It is the posterior predictive estimate of the difference between treatment and control at three different levels of distance. There is some very slight evidence of lower decline/greater compromise in the information condition for larger distances, but it's not much. So we proceed to take information condition out of the plots. 
+
+```{r}
+dh_contrast(pred, "Information_condition", from = 0, to = 1, what = "P_decline",
+            by = "Distance_c")
+dh_contrast(pred, "Information_condition", from = 0, to = 1, what = "P_adopt",
+            by = "Distance_c")
+dh_contrast(pred, "Information_condition", from = 0, to = 1, what = "P_compr",
+            by = "Distance_c")
+dh_contrast(pred, "Information_condition", from = 0, to = 1, what = "woa",
+            by = "Distance_c")
+
+```
+
+
+## Decline, Adopt, Compromise Plots
+
+These you have seen
+
+```{r}
+(fig2 <- dh_plot(pred, "P_decline", x = "Distance_c", fill = "Distance_c",
+                xlab = "Distance", fill_lab = "Distance") + theme(legend.position = "none"))
+(fig3 <- dh_plot(pred, "P_adopt",   x = "Distance_c", fill = "Distance_c",
+                xlab = "Distance", fill_lab = "Distance") + theme(legend.position = "none"))
+(fig4 <- dh_plot(pred, "P_compr",   x = "Distance_c", fill = "Distance_c",
+                xlab = "Distance", fill_lab = "Distance") + theme(legend.position = "none"))
+```
+
+
+## Full WOA Plot
+
+```{r}
+(fig5 <- dh_plot(pred, "woa", x = "Information_condition", fill = "Distance_c",
+                xlab = "Information Condition", fill_lab = "Distance") + theme(legend.position = "none"))
+
+```
+
+
+## Individual Differences Plot
+
+```{r}
+(fig6 <- dh_plot_persons(res))    
+```
+
+
+# Moderators
+
+Now let's add moderators for Algorithm predisposition and years of experience. Again we will center them first.
+
+```{r}
+persons  <- dat[!duplicated(dat$GP_ID), ]
+ap_mean  <- mean(persons$Algorithm_predisposition, na.rm = TRUE)
+exp_mean <- mean(persons$Experience, na.rm = TRUE)
+dat$AlgPred_c    <- dat$Algorithm_predisposition - ap_mean
+dat$Experience_c <- dat$Experience - exp_mean
+```
+
+## Set Up the Model
+
+```{r}
+dd <- dh_data(
+  dat, woa = "WoA_truncated", id = "GP_ID",
+  formula = ~ (AlgPred_c + Experience_c) * (Distance_c + I(Distance_c^2)),
+  random  = ~ 1 + Distance_c + I(Distance_c^2),
+  orig    = list(Distance_c = dist_mean, AlgPred_c = ap_mean, Experience_c = exp_mean))
+
+dd 
+```
+
+## Create Toy Datasets
+
+```{r}
+toy_ap  <- dh_toy(dd, vary = c("Distance_c", "AlgPred_c"),
+                  at_orig = list(Distance_c = dist_vals))
+toy_exp <- dh_toy(dd, vary = c("Distance_c", "Experience_c"),
+                  at_orig = list(Distance_c = dist_vals))
+```
+
+
+## Run Moderation Model
+
+```{r}
+#| message: false
+#| warning: false
+rerun <- FALSE                
+fit_file <- "study1_moderators_fit.rds"
+
+if (rerun || !file.exists(fit_file)) {
+  res_mod <- dh_fit(dd, toy = toy, seed = 4910,
+                iter_warmup = 1000, iter_sampling = 1000,
+                adapt_delta = 0.95, max_treedepth = 12,
+                show_exceptions = FALSE)
+  dh_save(res_mod, fit_file)
+} else {
+  res_mod <- dh_load(fit_file)
+  message("Loaded saved fit from ", fit_file, " (set rerun <- TRUE to refit).")
+}
+```
+
+
+## Diagnostics
+
+If necessary, check for convergence problems. There were a few more divergences, this time, but still not awful (I may try to fix this later but it shouldn't be a problem). See [here](https://mc-stan.org/learn-stan/diagnostics-warnings.html) for more information.
+
+```{r}
+dh_diagnose(res_mod)  
+
+
+```
+
+
+
+
+## Posterior Predictive Check
+
+Very similar to what we saw before (good thing)
+
+```{r}
+dh_ppc(res_mod)
+```
+
+
+## Contrast Analyses
+
+- Some evidence that higher algorithmic predisposition leads to higher rates of adoption and lower rates of compromise for smaller distances
+- Stronger evidence that more experience leads to lower rates of decline and higher rates of adoption, especially at low distances
+- Weak evidence that more experience leads to lower rates of compromise for larger distances
+
+
+
+```{r}
+pred_ap  <- dh_predict(res_mod)             
+pred_exp <- dh_predict(res_mod, toy_exp)
+
+dh_contrast(pred_ap,"AlgPred_c", 
+            from = "-1 SD", to = "+1 SD", 
+            what = "P_decline", 
+            by = "Distance_c")
+dh_contrast(pred_ap,"AlgPred_c", 
+            from = "-1 SD", to = "+1 SD", 
+            what = "P_adopt", 
+            by = "Distance_c")
+dh_contrast(pred_ap,"AlgPred_c", 
+            from = "-1 SD", to = "+1 SD", 
+            what = "P_compr", 
+            by = "Distance_c")
+dh_contrast(pred_ap,  "AlgPred_c",    
+            from = "-1 SD", to = "+1 SD", 
+            what = "woa",      
+            by = "Distance_c")
+dh_contrast(pred_exp, "Experience_c", 
+            from = "-1 SD", to = "+1 SD", 
+            what = "P_decline", 
+            by = "Distance_c")
+dh_contrast(pred_exp, "Experience_c", 
+            from = "-1 SD", to = "+1 SD", 
+            what = "P_adopt", 
+            by = "Distance_c")
+dh_contrast(pred_exp, "Experience_c", 
+            from = "-1 SD", to = "+1 SD", 
+            what = "P_compr", 
+            by = "Distance_c")
+dh_contrast(pred_exp, "Experience_c", 
+            from = "-1 SD", to = "+1 SD", 
+            what = "woa", 
+            by = "Distance_c")
+
+```
+
+
+## Decline, Adopt, Compromise Plots
+
+### Algorithmic Predisposition
+
+
+```{r}
+p_ap  <- dh_plot_all(pred_ap,  x = "Distance_c", fill = "AlgPred_c",
+                     xlab = "Distance", fill_lab = "Algorithm predisposition")
+
+p_ap$decline; p_ap$adopt; p_ap$compromise; p_ap$woa
+
+
+```
+
+### Experience
+
+```{r}
+p_exp <- dh_plot_all(pred_exp, x = "Distance_c", fill = "Experience_c",
+                     xlab = "Distance", fill_lab = "Experience")
+
+p_exp$decline; p_exp$adopt; p_exp$compromise; p_exp$woa
+```
+                     

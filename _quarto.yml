@@ -1,0 +1,20 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Dual Hurdle Analysis of Medical Diagnosis Data"
+  description: "Webpage application of dual hurdle model to medical diagnosis data."
+  site-url: "https://github.com/mhimmelstein3/kostopoulou-himmelstein-dual-hurdle/"
+  navbar:
+    tools: 
+      - icon: github
+        href:  https://github.com/mhimmelstein3/kostopoulou-himmelstein-dual-hurdle
+  page-footer:
+    right: "This page is built with ❤️ and [Quarto](https://quarto.org/)."
+
+format:
+  html:
+    theme: gt-theme.scss
+    toc: true
+

@@ -1,0 +1,287 @@
+---
+title: "Study 2 data"
+format:
+  html:
+    code-fold: true
+editor: source
+html-table-processing: none
+---
+
+# Social Proof and Graph Model
+
+## Setup
+
+First we load `cmdstanr` and `ggplot2`, source `dual_hurdle_helpers.R`, and load the data. `social_proof` and `Graph` are converted to factors so every level appears in the toy grid and plots.
+
+```{r}
+#| message: false
+#| warning: false
+library(cmdstanr)
+library(ggplot2)
+options(mc.cores = parallel::detectCores())
+source("../files/dual_hurdle_helpers.R")
+stan_file <- "../files/dual_hurdle.stan"     # dh_fit() looks in the working folder otherwise
+```
+
+```{r}
+#| eval: false
+dat2 <- read.csv("../files/study 2 data.csv")
+```
+
+```{r}
+#| echo: false
+# local copy of the data (not shown on the page); check this path
+dat2 <- read.csv("C:/Users/markh/OneDrive - Georgia Institute of Technology/Documents/Olga/study 2 data.csv")
+```
+
+```{r}
+dat2$social_proof <- factor(dat2$social_proof)
+dat2$Graph        <- factor(dat2$Graph)
+```
+
+We center distance to eliminate collinearity with the quadratic term, as in Study 1.
+
+```{r}
+dist_mean <- mean(dat2$AbsDiff_InEstAlg, na.rm = TRUE)
+dat2$Distance_c <- dat2$AbsDiff_InEstAlg - dist_mean
+```
+
+## Preparing the Model
+
+The fixed effects are the full three-way factorial of social proof, graph, and distance (linear and quadratic) in the decline, adopt and $\mu$ submodels. The precision submodel (`phi`) is intercept-only. Participants get random intercepts and random slopes for both distance terms. As before, `orig` stores the distance mean so results can be shown on the original scale.
+
+```{r}
+dd <- dh_data(
+  dat2, woa = "WoA_truncated", id = "GP_ID",
+  formula = ~ social_proof * Graph * (Distance_c + I(Distance_c^2)),
+  phi     = ~ 1,
+  random  = ~ 1 + Distance_c + I(Distance_c^2),
+  orig    = list(Distance_c = dist_mean))
+
+dd
+```
+
+## Create Toy Grid
+
+The grid crosses both levels of social proof and graph with distances of 5, 15, 25, 35, 45 and 55 on the original scale.
+
+```{r}
+dist_vals <- c(5, 15, 25, 35, 45, 55)
+toy <- dh_toy(dd, vary = c("social_proof", "Graph", "Distance_c"),
+              at_orig = list(Distance_c = dist_vals))
+```
+
+## Fit Model
+
+If the saved fit can be found, it is loaded instead of rerunning the model. Set `rerun <- TRUE` to force a refit (needed whenever the model in `dd` changes). Also make sure `dual_hurdle.stan` is findable at the indicated path.
+
+
+```{r}
+#| message: false
+#| warning: false
+rerun <- FALSE
+fit_file <- "study2_fit.rds"
+
+if (rerun || !file.exists(fit_file)) {
+  res <- dh_fit(dd, toy = toy, seed = 437, 
+                stan_file = "../files/dual_hurdle.stan",
+                iter_warmup = 1000, iter_sampling = 1000,
+                adapt_delta = 0.95, max_treedepth = 15,
+                show_exceptions = FALSE)
+  dh_save(res, fit_file)
+} else {
+  res <- dh_load(fit_file)
+  message("Loaded saved fit from ", fit_file, " (set rerun <- TRUE to refit).")
+}
+```
+
+## Diagnostics
+
+Check for divergent transitions, chains that differ from the others, and high $\hat{R}$ or low effective sample sizes. See [here](https://mc-stan.org/learn-stan/diagnostics-warnings.html) for more information.
+
+```{r}
+dh_diagnose(res)
+```
+
+## Posterior Predictive Check
+
+The dark line is the observed distribution of $WOA$. Each light line is one dataset simulated from the model using a single posterior draw. Ideally the dark line looks like it could be one of the light lines.
+
+```{r}
+dh_ppc(res)
+```
+
+## Create Prediction Grid
+
+Posterior predictive distributions at each combination of the toy-grid values.
+
+```{r}
+pred <- dh_predict(res, toy)
+```
+
+## Contrast Analysis
+
+Posterior differences between the two levels of each manipulation, within each level of the other manipulation and at each distance. `ewoa` is the expected WOA (Eq. 6: P(adopt) + $\mu \cdot$ P(compromise)). `p_gt0` is the posterior probability that the difference is positive.
+
+### Social proof (1 vs. 0)
+
+```{r}
+outcomes <- c("P_decline", "P_adopt", "P_compr", "ewoa")
+do.call(rbind, lapply(outcomes, function(w)
+  dh_contrast(pred, "social_proof", from = 0, to = 1, what = w, by = c("Graph", "Distance_c"))))
+```
+
+### Graph (1 vs. 0)
+
+```{r}
+do.call(rbind, lapply(outcomes, function(w)
+  dh_contrast(pred, "Graph", from = 0, to = 1, what = w, by = c("social_proof", "Distance_c"))))
+```
+
+## Decline, Adopt, Compromise Plots
+
+Social proof on the x axis, distance as colour, and graph in separate panels.
+
+```{r}
+#| fig-width: 11
+#| fig-height: 6.5
+(fig8  <- dh_plot(pred, "P_decline", x = "social_proof", fill = "Distance_c", facet_cols = "Graph",
+                  xlab = "Social Proof", fill_lab = "Distance"))
+(fig9  <- dh_plot(pred, "P_adopt",   x = "social_proof", fill = "Distance_c", facet_cols = "Graph",
+                  xlab = "Social Proof", fill_lab = "Distance"))
+(fig10 <- dh_plot(pred, "P_compr",   x = "social_proof", fill = "Distance_c", facet_cols = "Graph",
+                  xlab = "Social Proof", fill_lab = "Distance"))
+```
+
+## Full WOA Plot
+
+Circles are posterior predictive means of compromise draws only; triangles include the 0s and 1s.
+
+```{r}
+#| fig-width: 9
+#| fig-height: 11
+(fig11 <- dh_plot(pred, "woa", x = "social_proof", fill = "Distance_c", facet_rows = "Graph",
+                  xlab = "Social Proof", fill_lab = "Distance"))
+```
+
+## Individual Differences Plot
+
+```{r}
+(fig12 <- dh_plot_persons(res))
+```
+
+
+# Moderators
+
+Now we replace the manipulations with two person-level moderators of distance and its quadratic term: algorithm predisposition and years of experience (`GP_experience`). We center them first, at the mean across persons (one value per participant).
+
+```{r}
+persons  <- dat2[!duplicated(dat2$GP_ID), ]
+ap_mean  <- mean(persons$Algorithm_predisposition, na.rm = TRUE)
+exp_mean <- mean(persons$GP_experience, na.rm = TRUE)
+dat2$AlgPred_c    <- dat2$Algorithm_predisposition - ap_mean
+dat2$Experience_c <- dat2$GP_experience - exp_mean
+```
+
+## Set Up the Model
+
+```{r}
+dd_mod <- dh_data(
+  dat2, woa = "WoA_truncated", id = "GP_ID",
+  formula = ~ (AlgPred_c + Experience_c) * (Distance_c + I(Distance_c^2)),
+  phi     = ~ 1,
+  random  = ~ 1 + Distance_c + I(Distance_c^2),
+  orig    = list(Distance_c = dist_mean, AlgPred_c = ap_mean, Experience_c = exp_mean))
+
+dd_mod   # both moderators should be listed as person-level variables
+```
+
+## Create Toy Datasets
+
+One grid per moderator: that moderator at −1 SD, the mean and +1 SD (SD across persons), the other moderator held at its mean, and distance at the same six values.
+
+```{r}
+toy_ap  <- dh_toy(dd_mod, vary = c("Distance_c", "AlgPred_c"),
+                  at_orig = list(Distance_c = dist_vals))
+toy_exp <- dh_toy(dd_mod, vary = c("Distance_c", "Experience_c"),
+                  at_orig = list(Distance_c = dist_vals))
+```
+
+## Run Moderation Model
+
+```{r}
+#| message: false
+#| warning: false
+rerun <- FALSE
+fit_file <- "study2_moderators_fit.rds"
+
+if (rerun || !file.exists(fit_file)) {
+  res_mod <- dh_fit(dd_mod, toy = toy_ap, seed = 5212, stan_file = stan_file,
+                    iter_warmup = 1000, iter_sampling = 1000,
+                    adapt_delta = 0.95, max_treedepth = 15,
+                    show_exceptions = FALSE)
+  dh_save(res_mod, fit_file)
+} else {
+  res_mod <- dh_load(fit_file)
+  message("Loaded saved fit from ", fit_file, " (set rerun <- TRUE to refit).")
+}
+```
+
+## Diagnostics
+
+```{r}
+dh_diagnose(res_mod)
+```
+
+## Posterior Predictive Check
+
+```{r}
+dh_ppc(res_mod)
+```
+
+## Contrast Analyses
+
+Differences between +1 SD and −1 SD of each moderator, at each distance.
+
+```{r}
+pred_ap  <- dh_predict(res_mod, toy_ap)
+pred_exp <- dh_predict(res_mod, toy_exp)
+```
+
+### Algorithm predisposition (+1 SD vs. −1 SD)
+
+```{r}
+do.call(rbind, lapply(outcomes, function(w)
+  dh_contrast(pred_ap, "AlgPred_c", from = "-1 SD", to = "+1 SD", what = w, by = "Distance_c")))
+```
+
+### Experience (+1 SD vs. −1 SD)
+
+```{r}
+do.call(rbind, lapply(outcomes, function(w)
+  dh_contrast(pred_exp, "Experience_c", from = "-1 SD", to = "+1 SD", what = w, by = "Distance_c")))
+```
+
+## Decline, Adopt, Compromise and WOA Plots
+
+### Algorithm Predisposition
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6.5
+p_ap <- dh_plot_all(pred_ap, x = "Distance_c", fill = "AlgPred_c",
+                    xlab = "Distance", fill_lab = "Algorithm predisposition")
+
+p_ap$decline; p_ap$adopt; p_ap$compromise; p_ap$woa
+```
+
+### Experience
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6.5
+p_exp <- dh_plot_all(pred_exp, x = "Distance_c", fill = "Experience_c",
+                     xlab = "Distance", fill_lab = "Experience")
+
+p_exp$decline; p_exp$adopt; p_exp$compromise; p_exp$woa
+```
