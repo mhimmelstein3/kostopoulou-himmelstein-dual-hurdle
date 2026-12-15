@@ -286,3 +286,90 @@ p_exp <- dh_plot_all(pred_exp, x = "Distance_c", fill = "Experience_c",
 
 p_exp$decline; p_exp$adopt; p_exp$compromise; p_exp$woa
 ```
+
+
+
+# Under- vs. Over-estimation
+
+
+```{r}
+dat2$under <- factor(dat2$Diff_InitEst_minus_Algorithm < 0, levels = c(FALSE, TRUE),
+                     labels = c("Over", "Under"))
+table(dat2$under, useNA = "ifany")
+```
+
+## Set Up the Model
+
+```{r}
+dd_under <- dh_data(
+  dat2, woa = "WoA_truncated", id = "GP_ID",
+  formula = ~ under * (Distance_c + I(Distance_c^2)),
+  phi     = ~ 1,
+  random  = ~ 1 + Distance_c + I(Distance_c^2),
+  orig    = list(Distance_c = dist_mean))
+
+dd_under
+```
+
+## Create Toy Dataset
+
+```{r}
+toy_under <- dh_toy(dd_under, vary = c("Distance_c", "under"),
+                    at_orig = list(Distance_c = dist_vals))
+```
+
+## Run Model
+
+```{r}
+#| message: false
+#| warning: false
+rerun <- FALSE
+fit_file <- "study2_under_fit.rds"
+
+if (rerun || !file.exists(fit_file)) {
+  res_under <- dh_fit(dd_under, toy = toy_under, seed = 942,
+                      stan_file = "../files/dual_hurdle.stan",
+                      iter_warmup = 1000, iter_sampling = 1000,
+                      adapt_delta = 0.95, max_treedepth = 15,
+                      show_exceptions = FALSE)
+  dh_save(res_under, fit_file)
+} else {
+  res_under <- dh_load(fit_file)
+  message("Loaded saved fit from ", fit_file, " (set rerun <- TRUE to refit).")
+}
+```
+
+## Diagnostics
+
+```{r}
+dh_diagnose(res_under)
+```
+
+## Posterior Predictive Check
+
+```{r}
+dh_ppc(res_under)
+```
+
+## Contrast Analysis
+
+Under minus over, at each distance.
+
+```{r}
+pred_under <- dh_predict(res_under, toy_under)
+
+do.call(rbind, lapply(outcomes, function(w)
+  dh_contrast(pred_under, "under", from = "Over", to = "Under", what = w, by = "Distance_c")))
+```
+
+## Decline, Adopt, Compromise and WOA Plots
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6.5
+p_under <- dh_plot_all(pred_under, x = "Distance_c", fill = "under",
+                       xlab = "Distance", fill_lab = "Initial estimate vs. algorithm")
+
+p_under$decline; p_under$adopt; p_under$compromise; p_under$woa
+```
+

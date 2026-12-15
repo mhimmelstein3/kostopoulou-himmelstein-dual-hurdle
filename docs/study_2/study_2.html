@@ -204,6 +204,16 @@ window.Quarto = {
   <li><a href="#experience" id="toc-experience" class="nav-link" data-scroll-target="#experience">Experience</a></li>
   </ul></li>
   </ul></li>
+  <li><a href="#under--vs.-over-estimation" id="toc-under--vs.-over-estimation" class="nav-link" data-scroll-target="#under--vs.-over-estimation">Under- vs.&nbsp;Over-estimation</a>
+  <ul class="collapse">
+  <li><a href="#set-up-the-model-1" id="toc-set-up-the-model-1" class="nav-link" data-scroll-target="#set-up-the-model-1">Set Up the Model</a></li>
+  <li><a href="#create-toy-dataset" id="toc-create-toy-dataset" class="nav-link" data-scroll-target="#create-toy-dataset">Create Toy Dataset</a></li>
+  <li><a href="#run-model" id="toc-run-model" class="nav-link" data-scroll-target="#run-model">Run Model</a></li>
+  <li><a href="#diagnostics-2" id="toc-diagnostics-2" class="nav-link" data-scroll-target="#diagnostics-2">Diagnostics</a></li>
+  <li><a href="#posterior-predictive-check-2" id="toc-posterior-predictive-check-2" class="nav-link" data-scroll-target="#posterior-predictive-check-2">Posterior Predictive Check</a></li>
+  <li><a href="#contrast-analysis-1" id="toc-contrast-analysis-1" class="nav-link" data-scroll-target="#contrast-analysis-1">Contrast Analysis</a></li>
+  <li><a href="#decline-adopt-compromise-and-woa-plots-1" id="toc-decline-adopt-compromise-and-woa-plots-1" class="nav-link" data-scroll-target="#decline-adopt-compromise-and-woa-plots-1">Decline, Adopt, Compromise and WOA Plots</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -1090,9 +1100,258 @@ Lowest bulk ESS:
 </div>
 </div>
 </div>
-
-
 </section>
+</section>
+</section>
+<section id="under--vs.-over-estimation" class="level1">
+<h1>Under- vs.&nbsp;Over-estimation</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>dat2<span class="sc">$</span>under <span class="ot">&lt;-</span> <span class="fu">factor</span>(dat2<span class="sc">$</span>Diff_InitEst_minus_Algorithm <span class="sc">&lt;</span> <span class="dv">0</span>, <span class="at">levels =</span> <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>),</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Over"</span>, <span class="st">"Under"</span>))</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dat2<span class="sc">$</span>under, <span class="at">useNA =</span> <span class="st">"ifany"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+ Over Under 
+ 3296  1004 </code></pre>
+</div>
+</div>
+<section id="set-up-the-model-1" class="level2">
+<h2 class="anchored" data-anchor-id="set-up-the-model-1">Set Up the Model</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>dd_under <span class="ot">&lt;-</span> <span class="fu">dh_data</span>(</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  dat2, <span class="at">woa =</span> <span class="st">"WoA_truncated"</span>, <span class="at">id =</span> <span class="st">"GP_ID"</span>,</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">formula =</span> <span class="sc">~</span> under <span class="sc">*</span> (Distance_c <span class="sc">+</span> <span class="fu">I</span>(Distance_c<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">phi     =</span> <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">random  =</span> <span class="sc">~</span> <span class="dv">1</span> <span class="sc">+</span> Distance_c <span class="sc">+</span> <span class="fu">I</span>(Distance_c<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">orig    =</span> <span class="fu">list</span>(<span class="at">Distance_c =</span> dist_mean))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stderr">
+<pre><code>553 of 4300 rows dropped (missing values).</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>N = 3747: decline 1068 (29%), adopt 1238 (33%), compromise 1441 (38%)</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>dd_under</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Dual hurdle data: 3747 trials, 215 levels of GP_ID 
+  decline  ~ (Intercept) + underUnder + Distance_c + I(Distance_c^2) + underUnder:Distance_c + underUnder:I(Distance_c^2)
+  adopt    ~ (Intercept) + underUnder + Distance_c + I(Distance_c^2) + underUnder:Distance_c + underUnder:I(Distance_c^2)
+  mu       ~ (Intercept) + underUnder + Distance_c + I(Distance_c^2) + underUnder:Distance_c + underUnder:I(Distance_c^2)
+  phi      ~ (Intercept)
+  random   : (Intercept) + Distance_c + I(Distance_c^2) | by GP_ID 
+  original scale for: Distance_c </code></pre>
+</div>
+</div>
+</section>
+<section id="create-toy-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="create-toy-dataset">Create Toy Dataset</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>toy_under <span class="ot">&lt;-</span> <span class="fu">dh_toy</span>(dd_under, <span class="at">vary =</span> <span class="fu">c</span>(<span class="st">"Distance_c"</span>, <span class="st">"under"</span>),</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">at_orig =</span> <span class="fu">list</span>(<span class="at">Distance_c =</span> dist_vals))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stderr">
+<pre><code>Toy grid: 12 rows (Distance_c x under)</code></pre>
+</div>
+</div>
+</section>
+<section id="run-model" class="level2">
+<h2 class="anchored" data-anchor-id="run-model">Run Model</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>rerun <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>fit_file <span class="ot">&lt;-</span> <span class="st">"study2_under_fit.rds"</span></span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (rerun <span class="sc">||</span> <span class="sc">!</span><span class="fu">file.exists</span>(fit_file)) {</span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>  res_under <span class="ot">&lt;-</span> <span class="fu">dh_fit</span>(dd_under, <span class="at">toy =</span> toy_under, <span class="at">seed =</span> <span class="dv">942</span>,</span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a>                      <span class="at">stan_file =</span> <span class="st">"../files/dual_hurdle.stan"</span>,</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a>                      <span class="at">iter_warmup =</span> <span class="dv">1000</span>, <span class="at">iter_sampling =</span> <span class="dv">1000</span>,</span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>                      <span class="at">adapt_delta =</span> <span class="fl">0.95</span>, <span class="at">max_treedepth =</span> <span class="dv">15</span>,</span>
+<span id="cb60-9"><a href="#cb60-9" aria-hidden="true" tabindex="-1"></a>                      <span class="at">show_exceptions =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb60-10"><a href="#cb60-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dh_save</span>(res_under, fit_file)</span>
+<span id="cb60-11"><a href="#cb60-11" aria-hidden="true" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb60-12"><a href="#cb60-12" aria-hidden="true" tabindex="-1"></a>  res_under <span class="ot">&lt;-</span> <span class="fu">dh_load</span>(fit_file)</span>
+<span id="cb60-13"><a href="#cb60-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">message</span>(<span class="st">"Loaded saved fit from "</span>, fit_file, <span class="st">" (set rerun &lt;- TRUE to refit)."</span>)</span>
+<span id="cb60-14"><a href="#cb60-14" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="diagnostics-2" class="level2">
+<h2 class="anchored" data-anchor-id="diagnostics-2">Diagnostics</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dh_diagnose</span>(res_under)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Per-chain sampler diagnostics (post-warmup)
+ chain divergent hit_max_treedepth   stepsize mean_leapfrog     ebfmi   mean_lp
+     1         0                 0 0.05057607        67.224 0.7742980 -2626.822
+     2         0                 0 0.05385762        63.000 0.7627103 -2618.797
+     3         0                 0 0.04825286       126.488 0.7314117 -2626.218
+     4         0                 0 0.04439000       127.000 0.7585677 -2626.292
+ iter
+ 1000
+ 1000
+ 1000
+ 1000
+
+Highest Rhat:
+         parameter     Rhat ess_bulk  ess_tail
+         sd_1[4,1] 1.020000 496.3026  908.1355
+          a_std[2] 1.012785 389.3753  757.6920
+         sd_1[2,2] 1.010450 874.9384 1393.6796
+         sd_1[3,3] 1.009901 322.5663  445.7876
+         sd_1[4,2] 1.006482 658.1663  952.9204
+ adopt: Distance_c 1.005752 933.8087 1625.6588
+         sd_1[2,3] 1.004856 751.6948  936.0166
+         sd_1[1,3] 1.004517 670.4357  879.7305
+
+Lowest bulk ESS:
+ parameter     Rhat ess_bulk  ess_tail
+ sd_1[3,3] 1.009901 322.5663  445.7876
+  a_std[2] 1.012785 389.3753  757.6920
+ sd_1[4,1] 1.020000 496.3026  908.1355
+ sd_1[4,2] 1.006482 658.1663  952.9204
+ sd_1[1,3] 1.004517 670.4357  879.7305
+ sd_1[3,2] 1.003104 693.6104 1139.1078
+ sd_1[2,3] 1.004856 751.6948  936.0166
+  a_std[1] 1.000798 753.2931 1174.6189</code></pre>
+</div>
+</div>
+</section>
+<section id="posterior-predictive-check-2" class="level2">
+<h2 class="anchored" data-anchor-id="posterior-predictive-check-2">Posterior Predictive Check</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dh_ppc</span>(res_under)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-33-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="contrast-analysis-1" class="level2">
+<h2 class="anchored" data-anchor-id="contrast-analysis-1">Contrast Analysis</h2>
+<p>Under minus over, at each distance.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>pred_under <span class="ot">&lt;-</span> <span class="fu">dh_predict</span>(res_under, toy_under)</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a><span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(outcomes, <span class="cf">function</span>(w)</span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dh_contrast</span>(pred_under, <span class="st">"under"</span>, <span class="at">from =</span> <span class="st">"Over"</span>, <span class="at">to =</span> <span class="st">"Under"</span>, <span class="at">what =</span> w, <span class="at">by =</span> <span class="st">"Distance_c"</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>     outcome             contrast Distance_c.f        median           lo
+1  P_decline under : Under - Over            5 -0.0530139705 -0.114846873
+2  P_decline under : Under - Over           15 -0.0206183792 -0.045609834
+3  P_decline under : Under - Over           25 -0.0033293076 -0.009248700
+4  P_decline under : Under - Over           35 -0.0008416032 -0.003168533
+5  P_decline under : Under - Over           45 -0.0003294996 -0.002677284
+6  P_decline under : Under - Over           55 -0.0001932608 -0.007428885
+7    P_adopt under : Under - Over            5  0.1393422285  0.077262141
+8    P_adopt under : Under - Over           15  0.0778520892  0.011148960
+9    P_adopt under : Under - Over           25  0.0464690797  0.006967966
+10   P_adopt under : Under - Over           35  0.0614034219  0.023540966
+11   P_adopt under : Under - Over           45  0.1381114845  0.045754582
+12   P_adopt under : Under - Over           55  0.4194187799  0.111769650
+13   P_compr under : Under - Over            5 -0.0869254475 -0.137655139
+14   P_compr under : Under - Over           15 -0.0571082622 -0.141695413
+15   P_compr under : Under - Over           25 -0.0426945450 -0.111993151
+16   P_compr under : Under - Over           35 -0.0604247418 -0.134831947
+17   P_compr under : Under - Over           45 -0.1376772144 -0.311924631
+18   P_compr under : Under - Over           55 -0.4190531728 -0.763489252
+19      ewoa under : Under - Over            5  0.0779955404  0.019356765
+20      ewoa under : Under - Over           15  0.0572124634  0.024546941
+21      ewoa under : Under - Over           25  0.0576065773  0.025106567
+22      ewoa under : Under - Over           35  0.0463467394  0.013545083
+23      ewoa under : Under - Over           45  0.0214512430 -0.040749441
+24      ewoa under : Under - Over           55  0.0610112655 -0.122161496
+              hi   p_gt0
+1   7.711455e-03 0.04425
+2  -2.572915e-03 0.01275
+3  -7.286172e-04 0.00325
+4  -6.021738e-05 0.01575
+5   1.148134e-03 0.16850
+6   1.331251e-02 0.35975
+7   2.070069e-01 1.00000
+8   1.615315e-01 0.98950
+9   1.155885e-01 0.98825
+10  1.360084e-01 1.00000
+11  3.127608e-01 1.00000
+12  7.637548e-01 1.00000
+13 -3.558686e-02 0.00025
+14  1.460821e-02 0.05975
+15 -2.453128e-03 0.01875
+16 -2.224744e-02 0.00000
+17 -4.561726e-02 0.00000
+18 -1.117705e-01 0.00000
+19  1.379807e-01 0.99600
+20  9.288569e-02 0.99975
+21  9.004568e-02 1.00000
+22  8.166275e-02 0.99650
+23  8.833687e-02 0.74950
+24  2.371165e-01 0.73650</code></pre>
+</div>
+</div>
+</section>
+<section id="decline-adopt-compromise-and-woa-plots-1" class="level2">
+<h2 class="anchored" data-anchor-id="decline-adopt-compromise-and-woa-plots-1">Decline, Adopt, Compromise and WOA Plots</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>p_under <span class="ot">&lt;-</span> <span class="fu">dh_plot_all</span>(pred_under, <span class="at">x =</span> <span class="st">"Distance_c"</span>, <span class="at">fill =</span> <span class="st">"under"</span>,</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">xlab =</span> <span class="st">"Distance"</span>, <span class="at">fill_lab =</span> <span class="st">"Initial estimate vs. algorithm"</span>)</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>p_under<span class="sc">$</span>decline; p_under<span class="sc">$</span>adopt; p_under<span class="sc">$</span>compromise; p_under<span class="sc">$</span>woa</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-35-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-35-2.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-35-3.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="study_2_files/figure-html/unnamed-chunk-35-4.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+
+
 </section>
 </section>
 

@@ -17,7 +17,7 @@ First we need to load `cmdstanr` and `tidyverse` as well as source `dual_hurdle_
 #| message: false
 #| warning: false
 library(cmdstanr)
-library(ggplot2)
+library(tidyverse)
 options(mc.cores = parallel::detectCores())
 source("../files/dual_hurdle_helpers.R")         
 ```
@@ -123,7 +123,7 @@ dh_contrast(pred, "Information_condition", from = 0, to = 1, what = "P_adopt",
             by = "Distance_c")
 dh_contrast(pred, "Information_condition", from = 0, to = 1, what = "P_compr",
             by = "Distance_c")
-dh_contrast(pred, "Information_condition", from = 0, to = 1, what = "woa",
+dh_contrast(pred, "Information_condition", from = 0, to = 1, what = "ewoa",
             by = "Distance_c")
 
 ```
@@ -202,7 +202,7 @@ rerun <- FALSE
 fit_file <- "study1_moderators_fit.rds"
 
 if (rerun || !file.exists(fit_file)) {
-  res_mod <- dh_fit(dd, toy = toy, seed = 4910,
+  res_mod <- dh_fit(dd, toy = toy_ap, seed = 4910,
                 stan_file = "../files/dual_hurdle.stan",
                 iter_warmup = 1000, iter_sampling = 1000,
                 adapt_delta = 0.95, max_treedepth = 12,
@@ -246,7 +246,7 @@ dh_ppc(res_mod)
 
 
 ```{r}
-pred_ap  <- dh_predict(res_mod)             
+pred_ap  <- dh_predict(res_mod, toy_ap)             
 pred_exp <- dh_predict(res_mod, toy_exp)
 
 dh_contrast(pred_ap,"AlgPred_c", 
@@ -263,7 +263,7 @@ dh_contrast(pred_ap,"AlgPred_c",
             by = "Distance_c")
 dh_contrast(pred_ap,  "AlgPred_c",    
             from = "-1 SD", to = "+1 SD", 
-            what = "woa",      
+            what = "ewoa",      
             by = "Distance_c")
 dh_contrast(pred_exp, "Experience_c", 
             from = "-1 SD", to = "+1 SD", 
@@ -279,7 +279,7 @@ dh_contrast(pred_exp, "Experience_c",
             by = "Distance_c")
 dh_contrast(pred_exp, "Experience_c", 
             from = "-1 SD", to = "+1 SD", 
-            what = "woa", 
+            what = "ewoa", 
             by = "Distance_c")
 
 ```
@@ -307,4 +307,121 @@ p_exp <- dh_plot_all(pred_exp, x = "Distance_c", fill = "Experience_c",
 
 p_exp$decline; p_exp$adopt; p_exp$compromise; p_exp$woa
 ```
-                     
+
+
+## Confidence and Underestimation
+
+
+```{r}
+dat$under <- factor(dat$Diff_InEst_minus_Alg < 0, levels = c(FALSE, TRUE),
+                    labels = c("Over", "Under"))        
+
+dat$ci_width <- dat$CI_upper_initial - dat$CI_lower_initial
+ci_width_mean <- mean(dat$ci_width, na.rm = TRUE)
+dat$ci_width_c <- dat$ci_width - ci_width_mean
+```
+
+## Set Up Model
+
+```{r}
+
+dd_ciu <- dh_data(
+  dat, woa = "WoA_truncated", id = "GP_ID",
+  formula = ~ (under + ci_width_c) * (Distance_c + I(Distance_c^2)),
+  random  = ~ 1 + Distance_c + I(Distance_c^2),
+  orig    = list(ci_width_c = ci_width_mean, Distance_c = dist_mean))
+
+dd_ciu
+```
+
+
+## Create Toy Datasets
+
+The CI-width grid also varies `under`, so CI-width plots and contrasts average over
+over- and under-estimates instead of showing only the first level ("Over").
+
+```{r}
+toy_under <- dh_toy(dd_ciu, vary = c("Distance_c", "under"),
+                    at_orig = list(Distance_c = dist_vals))
+toy_ci    <- dh_toy(dd_ciu, vary = c("Distance_c", "ci_width_c", "under"),
+                    at_orig = list(Distance_c = dist_vals))
+```
+
+## Run Model
+
+```{r}
+#| message: false
+#| warning: false
+rerun <- FALSE
+fit_file <- "study1_ci_under_fit.rds"
+
+if (rerun || !file.exists(fit_file)) {
+  res_ciu <- dh_fit(dd_ciu, toy = toy_under, seed = 45024,
+                    stan_file = "../files/dual_hurdle.stan",
+                    iter_warmup = 1000, iter_sampling = 1000,
+                    adapt_delta = 0.95, max_treedepth = 12,
+                    show_exceptions = FALSE)
+  dh_save(res_ciu, fit_file)
+} else {
+  res_ciu <- dh_load(fit_file)
+  message("Loaded saved fit from ", fit_file, " (set rerun <- TRUE to refit).")
+}
+```
+
+## Diagnostics
+
+```{r}
+dh_diagnose(res_ciu)
+```
+
+## Posterior Predictive Check
+
+```{r}
+dh_ppc(res_ciu)
+```
+
+## Contrast Analyses
+
+```{r}
+pred_under <- dh_predict(res_ciu, toy_under)
+pred_ci    <- dh_predict(res_ciu, toy_ci)
+outcomes   <- c("P_decline", "P_adopt", "P_compr", "ewoa")
+```
+
+### Under vs. over (at each distance)
+
+```{r}
+do.call(rbind, lapply(outcomes, function(w)
+  dh_contrast(pred_under, "under", from = "Over", to = "Under", what = w, by = "Distance_c")))
+```
+
+### CI width: +1 SD vs. −1 SD (at each distance, averaged over under/over)
+
+```{r}
+do.call(rbind, lapply(outcomes, function(w)
+  dh_contrast(pred_ci, "ci_width_c", from = "-1 SD", to = "+1 SD", what = w, by = "Distance_c")))
+```
+
+## Decline, Adopt, Compromise and WOA Plots
+
+### Under vs. Over
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6.5
+p_under <- dh_plot_all(pred_under, x = "Distance_c", fill = "under",
+                       xlab = "Distance", fill_lab = "Initial estimate vs. algorithm")
+
+p_under$decline; p_under$adopt; p_under$compromise; p_under$woa
+```
+
+### CI Width
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6.5
+p_ci <- dh_plot_all(pred_ci, x = "Distance_c", fill = "ci_width_c",
+                    xlab = "Distance", fill_lab = "CI width")
+
+p_ci$decline; p_ci$adopt; p_ci$compromise; p_ci$woa
+```                     
